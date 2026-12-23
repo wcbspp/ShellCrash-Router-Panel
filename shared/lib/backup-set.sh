@@ -48,7 +48,11 @@ backup_set_publish(){
  printf '%s' "$hash" | grep -Eq '^[a-f0-9]{64}$' || return 1
  remote_has core "$hash" tar.gz || { echo '当前内核的精确备份缺失，未发布完整备份';return 1; }
  if [ "$(dav_model)" = AX5 ];then
-  core_size=$(wc -c < "$C/cache/core-armv7.tar.gz" | tr -d ' ')
+  if [ -s "$C/cache/core-armv7.tar.gz" ];then
+   core_size=$(wc -c < "$C/cache/core-armv7.tar.gz" | tr -d ' ')
+  else
+   core_size=$(dav_curl -I --fail "$(dav_base)/objects/core-$hash.tar.gz" 2>/dev/null | awk 'tolower($1)=="content-length:"{gsub(/\r/,"",$2);print $2;exit}')
+  fi
   core_kind=$KIND;tool_version=$(cat /data/ShellCrash-tool/version)
  else
   core_size=$(sed -n 's/^archive_size=//p' "$C/configs/core-installed.info")

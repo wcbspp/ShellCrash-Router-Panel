@@ -206,5 +206,9 @@
   "ax5/backup-config.sh": {
     "sha256": "54cdf8f66fd369eb341a8ce4a7875f36cc0f5ff7d5adfc0d714301ef0989ea7c",
     "reason": "Use -X exclude file instead of --exclude flags for BusyBox v1.25.1 tar compatibility on AX5."
+  },
+  "ax5/backup-set.sh": {
+    "sha256": "8b806e83112d1b976502f9dd012252ea58b7256cf415bea5820a94bf4178eef2",
+    "reason": "Fall back to WebDAV HEAD Content-Length for AX5 core_size when the verified core archive already exists remotely and is absent from /data/ShellCrash/cache."
   }
 }

@@ -242,5 +242,9 @@
   "tests/test_tool_update.py": {
     "reason": "Allow boot recovery from the same rule source after exact caches fail, with native validation and bounded storage. Verify a failed rollback retains the archive and that a retry cannot overwrite it.",
     "sha256": "de242b3ec63729c2691d394c9b74dfbc8f3185907e29965d053aa43c90e30e15"
+  },
+  "payload/starts/backup-set.sh": {
+    "sha256": "8b806e83112d1b976502f9dd012252ea58b7256cf415bea5820a94bf4178eef2",
+    "reason": "Fall back to WebDAV HEAD Content-Length for AX5 core_size when the verified core archive already exists remotely and is absent from /data/ShellCrash/cache."
   }
 }
