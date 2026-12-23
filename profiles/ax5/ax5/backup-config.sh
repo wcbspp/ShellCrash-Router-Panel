@@ -12,10 +12,12 @@ fi
 mkdir "$R/config-backup.lock" 2>/dev/null || exit 0
 umask 077
 file="$R/config-backup.tar.gz"
-trap 'rm -f "$file"; rmdir "$R/config-backup.lock"' EXIT
+excl="$R/config-backup.exclude"
+trap 'rm -f "$file" "$excl"; rmdir "$R/config-backup.lock"' EXIT
 # Private receiver path only; no configuration or identity is published over HTTP.
 mkdir -p "$C/cache/targets"
-tar -czf "$file" -C "$C" --exclude=webdav.auth --exclude=webdav.user --exclude=mirror-id --exclude=mirror_key --exclude=mirror_known_hosts --exclude=remote.verified configs ruleset cache/core.env cache/core.sha256 cache/targets
+printf '%s\n' configs/webdav.auth configs/webdav.user configs/mirror-id configs/mirror_key configs/mirror_known_hosts configs/remote.verified > "$excl"
+tar -czf "$file" -C "$C" -X "$excl" configs ruleset cache/core.env cache/core.sha256 cache/targets
 if "$C/ax5/mirror-upload.sh" backup "$file" tar.gz > "$R/backup-sha"; then
  date +%s > "$C/configs/backup-time"
  rm -f "$C/configs/backup-pending"

@@ -25,9 +25,12 @@ fi
 # Upgrade older panel profiles before ShellCrash splits the configuration.
 if [ ! -f "$C/configs/native-profile" ];then
 awk -f "$C/starts/route_normalize.awk" "$C/jsons/config.json" > "$P/normalized.json" || exit 1
-if [ "$(sha256sum "$P/normalized.json" | awk '{print $1}')" != "$(sha256sum "$C/jsons/config.json" | awk '{print $1}')" ]; then
+if [ "$(sha256sum "$P/normalized.json" | rm -f "$P/filter-direct.list" "$P/filter-proxy.list"
+awk '{print $1}')" != "$(sha256sum "$C/jsons/config.json" | rm -f "$P/filter-direct.list" "$P/filter-proxy.list"
+awk '{print $1}')" ]; then
  binary=/tmp/ShellCrash/CrashCore
- if [ ! -x "$binary" ]; then pid=$(pidof CrashCore | awk '{print $1}'); binary=/proc/$pid/exe; fi
+ if [ ! -x "$binary" ]; then pid=$(pidof CrashCore | rm -f "$P/filter-direct.list" "$P/filter-proxy.list"
+awk '{print $1}'); binary=/proc/$pid/exe; fi
  if [ ! -x "$binary" ] && [ ! -s /tmp/ShellCrash/CrashCore.tar.gz ];then "$C/starts/download_core.sh" || exit 1;fi
  if [ ! -x "$binary" ] && [ -s /tmp/ShellCrash/CrashCore.tar.gz ]; then
   binary=/tmp/ShellCrash/CrashCore
@@ -53,7 +56,24 @@ legacy_cn='{"route":{"rule_set":[{"type":"local","tag":"cn","format":"binary","p
 if [ -f "$C/jsons/route.json" ] && [ "$(tr -d ' \t\r\n' < "$C/jsons/route.json")" = "$legacy_cn" ]; then
  rm -f "$C/jsons/route.json"
 fi
-awk -f "$C/starts/filter_compile.awk" "$C/configs/fake_ip_filter.list" > "$P/filter.json" || exit 1
+rm -f "$P/filter-direct.list" "$P/filter-proxy.list"
+awk '
+ {
+  line=$0; gsub(/\r/,"",line); sub(/^[[:space:]]+/,"",line); sub(/[[:space:]]+$/,"",line)
+  if(line=="" || line~/^#/){next}
+  low=tolower(line)
+  clean=low; sub(/^[*+]+\./,"",clean)
+  if(clean ~ /^(openai\.com|chatgpt\.com|workos\.com|nflxvideo\.net|media\.dssott\.com|opencode\.ai|telegram\.org)$/ || clean ~ /\.(openai\.com|chatgpt\.com|workos\.com|nflxvideo\.net|media\.dssott\.com|opencode\.ai|telegram\.org)$/){
+   print line > "'"$P/filter-proxy.list"'"
+  } else {
+   print line > "'"$P/filter-direct.list"'"
+  }
+ }
+' "$C/configs/fake_ip_filter.list" || exit 1
+: >> "$P/filter-direct.list"; : >> "$P/filter-proxy.list"
+awk -f "$C/starts/filter_compile.awk" "$P/filter-direct.list" > "$P/filter-direct.json" || exit 1
+awk -f "$C/starts/filter_compile.awk" "$P/filter-proxy.list" > "$P/filter-proxy.json" || exit 1
+rm -f "$P/filter-direct.list" "$P/filter-proxy.list"
 # Preserve LAN-only administration and warning-level bounded logs.
 for key in log experimental; do
  awk -v k="$key" '$0 ~ "^\"" k "\":" {sub(/,$/,"");print "{" $0 "}"}' "$C/jsons/config.json" > "$P/$key.json"
@@ -71,7 +91,8 @@ case "$mode" in mix|fake-ip|redir_host) :;; *) mode=mix;; esac
  printf '],"rules":[{"clash_mode":"Direct","server":"dns-direct"},{"domain":["localhost"],"domain_suffix":["lan","local","localdomain","home.arpa"],"server":"dns-direct"},'
  [ "$mode" = fake-ip ] || printf '{"rule_set":["cn"],"server":"dns-direct"},'
  if [ "$mode" != redir_host ]; then
-  if [ "$(cat "$P/filter.json")" != '{"domain":[],"domain_suffix":[],"domain_regex":[]}' ]; then sed 's/}$/,"server":"dns-proxy"},/' "$P/filter.json"; fi
+  if [ "$(cat "$P/filter-direct.json")" != '{"domain":[],"domain_suffix":[],"domain_regex":[]}' ]; then sed 's/}$/,"server":"dns-direct"},/' "$P/filter-direct.json"; fi
+  if [ "$(cat "$P/filter-proxy.json")" != '{"domain":[],"domain_suffix":[],"domain_regex":[]}' ]; then sed 's/}$/,"server":"dns-proxy"},/' "$P/filter-proxy.json"; fi
   printf '{"query_type":["A"],"server":"dns-fake","rewrite_ttl":1},'
  fi
  printf '{"query_type":["AAAA"],"action":"reject"}],"final":"dns-proxy","strategy":"ipv4_only"}}\n'

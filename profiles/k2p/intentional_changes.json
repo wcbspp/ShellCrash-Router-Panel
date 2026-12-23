@@ -32,8 +32,8 @@
     "sha256": "e124b5a853fd70658b486b086524e6758813ce4ea1c974cc37b34ae13fed365f"
   },
   "payload/starts/panel_bfstart.sh": {
-    "reason": "Unify rule recovery: verified local and WebDAV cache, direct original/CDN, same-source latest native compatibility validation, guarded persistence/rollback and bounded startup readiness; retain routing and ZeroTier settings. Fixtures exercise the shared download policy.",
-    "sha256": "d8e3f833fbff3452c22546ad691b7c4a447d0783136e162df9ffe715a093babe"
+    "reason": "Unify rule recovery: verified local and WebDAV cache, direct original/CDN, same-source latest native compatibility validation, guarded persistence/rollback and bounded startup readiness; retain routing and ZeroTier settings. Fixtures exercise the shared download policy. Split fake_ip_filter.list so domestic/Apple entries use dns-direct (matching upstream ShellCrash) while only the explicit anti-pollution foreign list uses dns-proxy without Fake-IP.",
+    "sha256": "db2da0dd3e08c4a0bde44902b5c284e30791849b23781be16fbd120b08ce8dd7"
   },
   "payload/starts/webdav.sh": {
     "sha256": "fe6fdf782d89f9ee78285e9bbfd14037ba74e11825155d13e3b79c2fe093c3fa",

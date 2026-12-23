@@ -202,5 +202,9 @@
   "ax5/database.lua": {
     "reason": "Allow boot recovery from the same rule source after exact caches fail, with native validation and bounded storage.",
     "sha256": "543c4390b5edc36b2dc2a79baeefa56032191d4350d52ec3ab4fbd8dce131913"
+  },
+  "ax5/backup-config.sh": {
+    "sha256": "54cdf8f66fd369eb341a8ce4a7875f36cc0f5ff7d5adfc0d714301ef0989ea7c",
+    "reason": "Use -X exclude file instead of --exclude flags for BusyBox v1.25.1 tar compatibility on AX5."
   }
 }
