@@ -138,6 +138,10 @@ status(){
  dns_mode=$(sed -n 's/^dns_mod=//p' "$C/configs/ShellCrash.cfg" | head -1); case "$dns_mode" in mix|fake-ip|redir_host) :;; *) dns_mode=unknown;; esac
  rules_date=$(sed -n '2p' "$C/configs/rules.meta" 2>/dev/null | base64 | tr -d '\n')
  cleanup='{}'; [ ! -s "$D/cleanup.json" ] || cleanup=$(cat "$D/cleanup.json")
+ domain_sha=''; [ ! -s /tmp/ShellCrash/ruleset/cn.srs ] || domain_sha=$(sha256sum /tmp/ShellCrash/ruleset/cn.srs 2>/dev/null | awk '{print $1}')
+ cn_domain_route=false
+ if [ -s /tmp/ShellCrash/jsons/route.json ] && tr -d ' \t\r\n' < /tmp/ShellCrash/jsons/route.json 2>/dev/null | grep -Eq '"rule_set":(\["cn"\]|"cn"),"outbound":"direct"'; then cn_domain_route=true; fi
+ printf '"domain_file":"cn.srs","domain_sha":"%s","cn_domain_route":%s,' "$domain_sha" "$cn_domain_route"
  printf '"autostart":%s,"guard_mode":"%s","guard_runtime":"%s","guard_active":%s,"start_source":"%s","guard_owner":"shellcrash","memory_limits":{"warning_mb":%s,"protect_mb":%s,"cleanup_mb":%s},"cleanup":%s,"mirror_base_b64":"%s","mirror_target_b64":"%s","mirror_last_b64":"%s","mirror_ready":%s,"mirror_check":%s,"dns_mode":"%s","rules_count":%s,"rules_date_b64":"%s","running":%s,"enabled":%s,"rss_kb":%s,"free_kb":%s,"recoveries":%s,"active":%s,"phase":"%s","message_b64":"%s","url_b64":"%s","id":"%s","core_version":"%s","core_sha":"%s","core_blob":"%s","core_check":%s,"available_kb":%s,"pressure":"%s","shmem_kb":%s,"slab_kb":%s,"tcp_kb":%s,"conntrack":%s}\n' "$autostart" "$guard_mode" "$guard_mode" "$guard_active" "$start_source" "$rh_warning_mb" "$rh_protect_mb" "$rh_cleanup_mb" "$cleanup" "$mirror_base_b64" "$mirror_target_b64" "$mirror_last_b64" "$mirror_ready" "$mirror_check" "$dns_mode" "$rules_count" "$rules_date" "$running" "$mode" "${rss:-0}" "${mem:-0}" "$recoveries" "$active" "$ph" "$msg" "$url" "$nonce" "$core_version" "$core_sha" "$core_blob" "$core_check" "$rh_available" "$rh_pressure" "$rh_shmem" "$rh_slab" "$rh_tcp" "$rh_conn"
 }
 trim_logs(){

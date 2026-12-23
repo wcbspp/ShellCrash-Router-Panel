@@ -56,14 +56,25 @@ legacy_cn='{"route":{"rule_set":[{"type":"local","tag":"cn","format":"binary","p
 if [ -f "$C/jsons/route.json" ] && [ "$(tr -d ' \t\r\n' < "$C/jsons/route.json")" = "$legacy_cn" ]; then
  rm -f "$C/jsons/route.json"
 fi
-rm -f "$P/filter-direct.list" "$P/filter-proxy.list"
+rm -f "$P/filter-direct.list" "$P/filter-proxy.list" "$P/policy-direct.list"
+awk -F'\t' '
+ NF>=3 {
+  kind=$1; dom=$2; out=$3; gsub(/\r/,"",out)
+  if(out=="direct"){
+   if(kind=="suffix") print "+." dom > "'"$P/policy-direct.list"'"
+   else if(kind=="exact") print dom > "'"$P/policy-direct.list"'"
+  }
+ }
+' "$C/configs/policy.tsv" 2>/dev/null || true
+: >> "$P/policy-direct.list"
+awk -f "$C/starts/filter_compile.awk" "$P/policy-direct.list" > "$P/policy-direct.json" || exit 1
 awk '
  {
   line=$0; gsub(/\r/,"",line); sub(/^[[:space:]]+/,"",line); sub(/[[:space:]]+$/,"",line)
   if(line=="" || line~/^#/){next}
   low=tolower(line)
   clean=low; sub(/^[*+]+\./,"",clean)
-  if(clean ~ /^(openai\.com|chatgpt\.com|workos\.com|nflxvideo\.net|media\.dssott\.com|opencode\.ai|telegram\.org)$/ || clean ~ /\.(openai\.com|chatgpt\.com|workos\.com|nflxvideo\.net|media\.dssott\.com|opencode\.ai|telegram\.org)$/){
+  if(clean ~ /^(openai\.com|chatgpt\.com|workos\.com|nflxvideo\.net|media\.dssott\.com|telegram\.org)$/ || clean ~ /\.(openai\.com|chatgpt\.com|workos\.com|nflxvideo\.net|media\.dssott\.com|telegram\.org)$/){
    print line > "'"$P/filter-proxy.list"'"
   } else {
    print line > "'"$P/filter-direct.list"'"
@@ -73,7 +84,7 @@ awk '
 : >> "$P/filter-direct.list"; : >> "$P/filter-proxy.list"
 awk -f "$C/starts/filter_compile.awk" "$P/filter-direct.list" > "$P/filter-direct.json" || exit 1
 awk -f "$C/starts/filter_compile.awk" "$P/filter-proxy.list" > "$P/filter-proxy.json" || exit 1
-rm -f "$P/filter-direct.list" "$P/filter-proxy.list"
+rm -f "$P/filter-direct.list" "$P/filter-proxy.list" "$P/policy-direct.list"
 # Preserve LAN-only administration and warning-level bounded logs.
 for key in log experimental; do
  awk -v k="$key" '$0 ~ "^\"" k "\":" {sub(/,$/,"");print "{" $0 "}"}' "$C/jsons/config.json" > "$P/$key.json"
@@ -89,6 +100,7 @@ case "$mode" in mix|fake-ip|redir_host) :;; *) mode=mix;; esac
  printf '{"dns":{"servers":[{"type":"udp","tag":"dns-direct","server":"223.5.5.5"},{"type":"tcp","tag":"dns-proxy","server":"8.8.8.8","detour":"%s"},{"type":"udp","tag":"dns_resolver","server":"223.5.5.5"}' "$PANEL_MAIN_GROUP"
  [ "$mode" = redir_host ] || printf ',{"type":"fakeip","tag":"dns-fake","inet4_range":"198.18.0.0/15"}'
  printf '],"rules":[{"clash_mode":"Direct","server":"dns-direct"},{"domain":["localhost"],"domain_suffix":["lan","local","localdomain","home.arpa"],"server":"dns-direct"},'
+ if [ "$(cat "$P/policy-direct.json")" != '{"domain":[],"domain_suffix":[],"domain_regex":[]}' ]; then sed 's/}$/,"server":"dns-direct"},/' "$P/policy-direct.json"; fi
  [ "$mode" = fake-ip ] || printf '{"rule_set":["cn"],"server":"dns-direct"},'
  if [ "$mode" != redir_host ]; then
   if [ "$(cat "$P/filter-direct.json")" != '{"domain":[],"domain_suffix":[],"domain_regex":[]}' ]; then sed 's/}$/,"server":"dns-direct"},/' "$P/filter-direct.json"; fi

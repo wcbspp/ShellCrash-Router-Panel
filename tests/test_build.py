@@ -76,4 +76,8 @@ class BuildTests(unittest.TestCase):
      if link:i.type=tarfile.SYMTYPE;i.linkname='/bin/sh';t.addfile(i)
      else:i.size=1;t.addfile(i,io.BytesIO(b'x'))
     with self.assertRaises(ValueError):prepare_offline.validate_archive(archive)
+ def test_bootstrap_version_matches_version_file(self):
+  version=(ROOT/'VERSION').read_text().strip()
+  boot=(ROOT/'bootstrap.py').read_text()
+  self.assertIn(f"VERSION='{version}'",boot)
 if __name__=='__main__':unittest.main()

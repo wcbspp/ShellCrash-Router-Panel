@@ -32,8 +32,8 @@
     "reason": "Shared authenticated DAV tests cover guarded complete manifests, strict baseline metadata validation, server COPY isolation and staged/final pointer uncertainty preserving previous components."
   },
   "ax5/mihomo.lua": {
-    "sha256": "b0710a6b128a212e311bfc9fd4982a7dee1258233a83a2bb4fa01c3de43c55c6",
-    "reason": "Add certificate-verified HTTPS DNS alongside existing proxied TCP DNS; both retain the same default proxy group and existing local/direct DNS policies. Real-core hot reload retained PID and selector choices. Build system-TUN from ShellCrash mode and retain supported UDP on converted nodes."
+    "sha256": "c98f21a4591278e21ca4e21cc53c28242625815f44ec169bbc29cdff58c7d26b",
+    "reason": "Add certificate-verified HTTPS DNS alongside existing proxied TCP DNS; both retain the same default proxy group and existing local/direct DNS policies. Real-core hot reload retained PID and selector choices. Build system-TUN from ShellCrash mode and retain supported UDP on converted nodes. Apply custom policy.tsv rules to DNS nameserver-policy and fake-ip-filter with highest priority (direct->223.5.5.5+filter, proxy->proxy_ns)."
   },
   "ax5/direct-download.sh": {
     "sha256": "4dbdf334514519f134c65b032b3b9dde49d6430060abf18a27b6213ea8761e35",

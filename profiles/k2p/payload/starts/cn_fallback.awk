@@ -1,4 +1,5 @@
 function library(){return "{\"type\":\"local\",\"tag\":\"panel-cn-ip\",\"format\":\"source\",\"path\":\"" asset "\"}"}
+function cnlib(){return "{\"type\":\"local\",\"tag\":\"cn\",\"format\":\"binary\",\"path\":\"/tmp/ShellCrash/ruleset/cn.srs\"}"}
 # Canonical single-line JSON fields, no evaluation of subscription strings.
 # Arrays are scanned in bounded chunks to avoid quadratic BusyBox UTF-8 substr.
 function field(s,key,    base,chunk,width,j,i,c,depth,str,esc,word,start){
@@ -44,23 +45,27 @@ function terminal(o,    x){
 }
 /^"route":/{
  found++;line=$0;rs=field(substr(line,index(line,"{")),"rule_set");offset=index(line,"{")-1
- if(rs){rs+=offset;n=scan(line,rs);if(n<0)exit 1;finish=arrayend;body=""
+ if(rs){rs+=offset;n=scan(line,rs);if(n<0)exit 1;finish=arrayend;body="";has_cn=0
   for(i=1;i<=n;i++){
    if(arr[i]~/"tag":"panel-cn-ip"/){if(arr[i]!=library())exit 1;continue}
+   if(arr[i]~/"tag":"cn"/){has_cn=1}
    body=body sprintf("%s%s",body!=""?",":"",arr[i])
   }
+  if(!has_cn)body=body sprintf("%s%s",body!=""?",":"",cnlib())
   body=body sprintf("%s%s",body!=""?",":"",library());line=substr(line,1,rs) body substr(line,finish)
- }else sub(/^"route":\{/,"\"route\":{\"rule_set\":[" library() "],",line)
+ }else sub(/^"route":\{/,"\"route\":{\"rule_set\":[" cnlib() "," library() "],",line)
  start=field(substr(line,index(line,"{")),"rules")+index(line,"{")-1
  if(start<index(line,"{"))exit 1
  n=scan(line,start);if(n<0)exit 1;finish=arrayend;body="";inserted=0
+ cn_fb="{\"rule_set\":[\"cn\"],\"outbound\":\"direct\"}"
  fallback="{\"rule_set\":[\"panel-cn-ip\"],\"outbound\":\"direct\"}"
+ both=cn_fb "," fallback
  for(i=1;i<=n;i++){
-  if(arr[i]==fallback)continue
-  if(!inserted&&terminal(arr[i])){body=body sprintf("%s%s",body!=""?",":"",fallback);inserted=1}
+  if(arr[i]==cn_fb||arr[i]==fallback)continue
+  if(!inserted&&terminal(arr[i])){body=body sprintf("%s%s",body!=""?",":"",both);inserted=1}
   body=body sprintf("%s%s",body!=""?",":"",arr[i])
  }
- if(!inserted)body=body sprintf("%s%s",body!=""?",":"",fallback)
+ if(!inserted)body=body sprintf("%s%s",body!=""?",":"",both)
  print substr(line,1,start) body substr(line,finish);next
 }
 {print}

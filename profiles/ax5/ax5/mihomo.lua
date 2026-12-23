@@ -51,9 +51,18 @@ function A.build(c)
  for _,r in ipairs(c.route.rules)do if r.ip_cidr and #r.ip_cidr>1000 then for _,n in ipairs(r.ip_cidr)do rules[#rules+1]='IP-CIDR,'..n..',DIRECT,no-resolve'end end end
  rules[#rules+1]='MATCH,proxy-main'
  local filter={'rule-set:cn'};for line in M.read(M.C..'/configs/fake_ip_filter.list'):gmatch('[^\r\n]+')do line=line:match('^%s*(.-)%s*$');if line~=''and not line:match('^#')and not line:find(' ')then filter[#filter+1]=line end end
+ local ns_policy={['rule-set:cn']={'223.5.5.5'},['+.lan']={'223.5.5.5'},['+.local']={'223.5.5.5'}}
+ local proxy_ns={'tcp://8.8.8.8#proxy-main','https://cloudflare-dns.com/dns-query#proxy-main'}
+ for line in (c._subscription_policy or M.read(M.C..'/configs/policy.tsv')):gmatch('[^\r\n]+')do
+  local kind,dom,target=line:match('^([^\t]+)\t([^\t]+)\t([^\t]+)$')
+  if dom and target then
+   local key=(kind=='suffix'and'+.'..dom)or dom
+   if target=='direct'or target=='DIRECT'then ns_policy[key]={'223.5.5.5'};filter[#filter+1]=key else ns_policy[key]=proxy_ns end
+  end
+ end
  local mode='redir_host';for _,server in ipairs(c.dns.servers or{})do if server.type=='fakeip'then mode='mix'end end
  local hosts={};for line in M.read(M.R..'/hosts'):gmatch('[^\n]+')do local ip,n=line:match('^(%d+%.%d+%.%d+%.%d+)%s+([^%s#]+)');if ip and n then hosts[n]=ip end end
- return {tun=dofile(M.C..'/ax5/transport-mode.lua').tun(),['mixed-port']=7890,['redir-port']=7892,['allow-lan']=true,['bind-address']='*',mode='rule',['log-level']='warning',ipv6=false,['routing-mark']=21315,['find-process-mode']='off',['external-controller']='127.0.0.1:9999',secret=c.experimental.clash_api.secret,['geo-auto-update']=false,profile={['store-selected']=false,['store-fake-ip']=true},hosts=hosts,proxies=ps,['proxy-groups']=gs,['rule-providers']={cn={type='file',behavior='domain',format='mrs',path='/data/ShellCrash/ruleset/cn.mrs'}},dns={enable=true,listen='0.0.0.0:1053',ipv6=false,['enhanced-mode']=mode=='mix'and'fake-ip'or'redir-host',['fake-ip-range']='198.18.0.1/15',['fake-ip-filter']=filter,['default-nameserver']={'223.5.5.5'},nameserver={'tcp://8.8.8.8#proxy-main','https://cloudflare-dns.com/dns-query#proxy-main'},['nameserver-policy']={['rule-set:cn']={'223.5.5.5'},['+.lan']={'223.5.5.5'},['+.local']={'223.5.5.5'}},['proxy-server-nameserver']={'223.5.5.5'},['direct-nameserver']={'223.5.5.5'}},rules=rules}
+ return {tun=dofile(M.C..'/ax5/transport-mode.lua').tun(),['mixed-port']=7890,['redir-port']=7892,['allow-lan']=true,['bind-address']='*',mode='rule',['log-level']='warning',ipv6=false,['routing-mark']=21315,['find-process-mode']='off',['external-controller']='127.0.0.1:9999',secret=c.experimental.clash_api.secret,['geo-auto-update']=false,profile={['store-selected']=false,['store-fake-ip']=true},hosts=hosts,proxies=ps,['proxy-groups']=gs,['rule-providers']={cn={type='file',behavior='domain',format='mrs',path='/data/ShellCrash/ruleset/cn.mrs'}},dns={enable=true,listen='0.0.0.0:1053',ipv6=false,['enhanced-mode']=mode=='mix'and'fake-ip'or'redir-host',['fake-ip-range']='198.18.0.1/15',['fake-ip-filter']=filter,['default-nameserver']={'223.5.5.5'},nameserver=proxy_ns,['nameserver-policy']=ns_policy,['proxy-server-nameserver']={'223.5.5.5'},['direct-nameserver']={'223.5.5.5'}},rules=rules}
 end
 if arg and arg[1]=='generate'then M.write(arg[3] or M.C..'/configs/config.yaml',M.encode(A.build(M.load(arg[2] or M.C..'/configs/config.json'))):gsub('\\/','/'))end
 return A

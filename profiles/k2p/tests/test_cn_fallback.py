@@ -25,21 +25,22 @@ class CNFallback(unittest.TestCase):
  def test_current_domestic_table_covers_gap_and_keeps_explicit_rule_order(self):
   self.assertEqual(self.run_prepare().returncode,0)
   o=self.result();self.assertEqual(o['dns'],self.config['dns']);self.assertEqual(o['outbounds'],self.config['outbounds'])
-  self.assertEqual(o['route']['rules'][:-1],self.config['route']['rules']);self.assertEqual(o['route']['final'],'proxy-main')
+  self.assertEqual(o['route']['rules'][:-2],self.config['route']['rules']);self.assertEqual(o['route']['final'],'proxy-main')
+  self.assertEqual(o['route']['rules'][-2],{'rule_set':['cn'],'outbound':'direct'})
   f=o['route']['rules'][-1];self.assertEqual(f,{'rule_set':['panel-cn-ip'],'outbound':'direct'})
   rows=json.loads((self.w/'cn-ip.json').read_text())['rules'][0]['ip_cidr'];target=ipaddress.ip_address('8.153.13.81')
   self.assertTrue(any(target in ipaddress.ip_network(n) for n in rows));self.assertFalse(any(ipaddress.ip_address('8.8.8.8') in ipaddress.ip_network(n) for n in rows))
  def test_fallback_precedes_only_default_match_and_is_idempotent(self):
   terminal={'action':'route','outbound':'proxy-main'};self.config['route']['rules'].append(terminal)
-  self.assertEqual(self.run_prepare().returncode,0);o=self.result();self.assertEqual(o['route']['rules'][-1],terminal);self.assertEqual(o['route']['rules'][-2]['rule_set'],['panel-cn-ip'])
+  self.assertEqual(self.run_prepare().returncode,0);o=self.result();self.assertEqual(o['route']['rules'][-1],terminal);self.assertEqual(o['route']['rules'][-2]['rule_set'],['panel-cn-ip']);self.assertEqual(o['route']['rules'][-3]['rule_set'],['cn'])
   self.assertEqual(self.run_prepare(o).returncode,0);self.assertEqual(self.result(),o)
  def test_rule_set_first_field_and_nested_strings_do_not_confuse_scanner(self):
   r=self.config['route'];self.config['route']={'rule_set':r['rule_set'],'final':r['final'],'rules':r['rules']}
   self.config['outbounds'][1]['tag']='proxy-main 字符串 { [ \\"rules\\"';self.config['outbounds'][0]['extra']='fixture'
-  self.assertEqual(self.run_prepare().returncode,0);self.assertEqual(len(self.result()['route']['rule_set']),2)
+  self.assertEqual(self.run_prepare().returncode,0);self.assertEqual(len(self.result()['route']['rule_set']),3)
  def test_no_resource_array_adds_one_without_changing_final(self):
   del self.config['route']['rule_set'];self.config['route']['rules']=[]
-  self.assertEqual(self.run_prepare().returncode,0);self.assertEqual(len(self.result()['route']['rule_set']),1);self.assertEqual(self.result()['route']['final'],'proxy-main')
+  self.assertEqual(self.run_prepare().returncode,0);self.assertEqual(len(self.result()['route']['rule_set']),2);self.assertEqual(self.result()['route']['final'],'proxy-main')
  def test_invalid_table_settings_and_reserved_collision_preserve_previous_files(self):
   self.assertEqual(self.run_prepare().returncode,0);before=self.out.read_bytes();asset=(self.w/'cn-ip.json').read_bytes()
   (self.c/'configs/cn_ip.txt').write_bytes(self.table+b'8.153.13.81/13\n');self.assertNotEqual(self.run_prepare().returncode,0)
