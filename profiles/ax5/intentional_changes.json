@@ -16,8 +16,8 @@
     "reason": "Require explicit AX5 JSON upload/control acknowledgements; detect expired sessions and retain drafts. Regression coverage includes HTTP 200 login/invalid/unconfirmed responses."
   },
   "ax5/backup-app.sh": {
-    "sha256": "ae44e7951f2cfd8f3aabdfd835fe394a0e806ac1b50352e52f052193844cfc6b",
-    "reason": "Exclude the device-local recovery capability from portable backups and release RAM archives after verified remote publication; preserve existing local-export and failure behavior."
+    "sha256": "cb510220b0e4bc34e09d5a3c1a13d2bbec134ce66433c0ab03b9eec84f66f9bc",
+    "reason": "Exclude the device-local recovery capability from portable backups and release RAM archives after verified remote publication; preserve existing local-export and failure behavior. Remove leftover temporary archive in /tmp on EXIT when remote backup fails so tmpfs RAM is not leaked on AX5."
   },
   "ax5/api.lua": {
     "sha256": "6104f5318c8a864ba47ea62409726cb62beda942b47dafba9ba2cc5ec647bf3e",

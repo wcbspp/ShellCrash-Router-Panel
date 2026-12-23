@@ -26,7 +26,7 @@ umask 077
 mkdir -p "$D"
 stage="$C/.backup-stage.$$"
 file="$D/application-backup.tar.gz"
-trap 'rm -rf "$stage";rm -f "$file.new" "$D/runtime-assets-backup.tar.gz" "$D/runtime-assets-backup.tar.gz.new" "$D/runtime-backup.info" "$D/runtime-tar.error"' EXIT
+trap 'rm -rf "$stage";rm -f "$file.new" "$D/runtime-assets-backup.tar.gz" "$D/runtime-assets-backup.tar.gz.new" "$D/runtime-backup.info" "$D/runtime-tar.error";[ "$mode" != remote ]||rm -f "$file"' EXIT
 rm -rf "$stage";mkdir -p "$stage"
 # Only project files, never firmware, Entware, ZeroTier identity, SSH keys or runtime logs.
 for folder in configs ui ax5 ruleset;do
