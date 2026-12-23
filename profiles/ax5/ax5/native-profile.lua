@@ -98,13 +98,16 @@ function A.merge(c,runtime)
  for _,r in ipairs(P.parse(c._subscription_policy or M.read(M.C..'/configs/policy.tsv'),c))do
   rules[#rules+1]=(r.domain and'DOMAIN,'or'DOMAIN-SUFFIX,')..(r.domain or r.domain_suffix)[1]..','..(r.outbound=='direct'and'DIRECT'or r.outbound)
  end
- local fallback='RULE-SET,panel-cn-ip,DIRECT'
+ local fallbacks={'RULE-SET,cn,DIRECT','RULE-SET,panel-cn-ip,DIRECT'}
  local inserted=false
  for _,r in ipairs(base.rules)do
-  if r:match('^MATCH,')and not inserted then rules[#rules+1]=fallback;inserted=true end
+  if r:match('^MATCH,')and not inserted then
+   for _,fb in ipairs(fallbacks)do rules[#rules+1]=fb end
+   inserted=true
+  end
   rules[#rules+1]=r
  end
- if not inserted then rules[#rules+1]=fallback end
+ if not inserted then for _,fb in ipairs(fallbacks)do rules[#rules+1]=fb end end
  base.rules=rules
  base['rule-providers']=base['rule-providers']or{}
  assert(not base['rule-providers'].cn,'模板使用了本机保留的 cn 规则库名称')

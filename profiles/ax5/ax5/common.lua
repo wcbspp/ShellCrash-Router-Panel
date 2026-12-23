@@ -99,6 +99,15 @@ function M.state()
  s.start_source=M.read(M.R..'/control-source'):gsub('%s+$','')
  s.guard_owner=s.guard_runtime=='conservative' and 'panel' or 'procd'
  s.domain_database=M.load(M.C..'/configs/domain-'..kind..'.json');s.domain_check=M.load(M.R..'/domain-check.json');s.domain_file='cn.'..(kind=='meta'and'mrs'or'srs')
+ local ystat=fs.stat(M.R..'/config.yaml')
+ if kind=='meta' and ystat and ystat.size>0 then
+  if index.yaml_mtime~=ystat.mtime or index.yaml_bytes~=ystat.size or index.cn_domain_route==nil then
+   index.yaml_mtime=ystat.mtime;index.yaml_bytes=ystat.size
+   index.cn_domain_route=M.run('grep -q "RULE-SET,cn,DIRECT" '..M.quote(M.R..'/config.yaml'))==true
+   pcall(M.save,M.R..'/config-index.json',index)
+  end
+  s.cn_domain_route=index.cn_domain_route
+ end
  s.needs_subscription=M.read(M.C..'/configs/needs-subscription')~='';s.tool_version=M.read('/data/ShellCrash-tool/version',64):gsub('%s+$','');s.tool_check=M.load(M.R..'/tool-check.json')
  s.mirror_check=M.load(M.R..'/mirror-check.json');s.core_check=M.load(M.R..'/core-check.json');s.local_archive=M.read(M.C..'/cache/core-armv7.tar.gz',4)~=''
  s.mirror_base_b64=M.b64(M.read(M.C..'/configs/mirror.conf'):match('base=([^\n]*)')or'');s.mirror_target_b64=M.b64(M.read(M.C..'/configs/mirror.conf'):match('target=([^\n]*)')or'')
