@@ -73,7 +73,7 @@ function A.read()
  if not paths[kind]then reply({error='not_found'},404);return end
  H.prepare_content('text/plain');local text=M.read(paths[kind],(kind=='subscription'or kind=='subscriptionnodes')and 1572864 or 262144)
  if kind=='logs'then
-  local groups={{'操作记录','operations.log',32768},{'内核运行','core.log',32768},{'订阅获取','subscription-tool.log',16384},{'服务启动与备份','service.log',16384},{'最近后台操作','worker.log',8192},{'配置校验','check.log',8192},{'最近异常','last-exit.txt',8192},{'异常内存取证','oom-evidence.txt',196608}}
+  local groups={{'最近后台操作','worker.log',8192},{'操作记录','operations.log',32768},{'备份与服务日志','backup.log',8192},{'服务启动','service.log',16384},{'配置校验','check.log',8192},{'订阅获取','subscription-tool.log',16384},{'内核运行','core.log',32768},{'最近异常','last-exit.txt',8192}}
   local rows={};for _,g in ipairs(groups)do rows[#rows+1]='=== '..g[1]..' ===\n'..M.read(M.R..'/'..g[2],g[3])end
   text=table.concat(rows,'\n');text=text:gsub('https?://[^%s]+','[链接已隐藏]')
  end

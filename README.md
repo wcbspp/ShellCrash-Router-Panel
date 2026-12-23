@@ -2,9 +2,9 @@
 
 在路由器原来的管理页里，用网页管理 ShellCrash：选节点、更新订阅、设置分流和 DNS，查看内存与日志，需要时再打开高级面板。也可以按 IP、MAC 和设备名称选择哪些设备允许使用代理。
 
-**1.0.6 正式版**，支持 Redmi AX5 和 K2P / Padavan。安装与升级共用同一个向导脚本，无需手动传文件。
+**1.0.7 正式版**，支持 Redmi AX5 和 K2P / Padavan。安装与升级共用同一个向导脚本，无需手动传文件。
 
-[下载 1.0.6](https://github.com/wcbspp/ShellCrash-Router-Panel/releases/tag/v1.0.6) · [安装与更新说明](docs/DEPLOYMENT.md) · [备份与恢复](docs/BACKUP.md) · [页面使用说明](docs/USAGE.md) · [AI Skill](skills/shellcrash-router-panel/SKILL.md)
+[下载 1.0.7](https://github.com/wcbspp/ShellCrash-Router-Panel/releases/tag/v1.0.7) · [安装与更新说明](docs/DEPLOYMENT.md) · [备份与恢复](docs/BACKUP.md) · [页面使用说明](docs/USAGE.md) · [AI Skill](skills/shellcrash-router-panel/SKILL.md)
 
 ## 先确认设备
 
@@ -59,7 +59,7 @@ python3 shellcrash-install.py k2p --update --router 192.168.123.1
 python3 shellcrash-install.py ax5 --check-only --router 192.168.31.1
 ```
 
-> 自定义 SSH 用户名/端口可加 `--user`、`--port`。GitHub 直连不通时，从 [Releases](https://github.com/wcbspp/ShellCrash-Router-Panel/releases/tag/v1.0.6) 手动下载对应机型 `.tar.gz`，解压后运行 `python3 start.py`（macOS 可双击 `Install.command`）。
+> 自定义 SSH 用户名/端口可加 `--user`、`--port`。GitHub 直连不通时，从 [Releases](https://github.com/wcbspp/ShellCrash-Router-Panel/releases/tag/v1.0.7) 手动下载对应机型 `.tar.gz`，解压后运行 `python3 start.py`（macOS 可双击 `Install.command`）。
 
 ### 用 AI 助手部署 / 升级（AI Skill）
 
@@ -72,7 +72,7 @@ python3 shellcrash-install.py ax5 --check-only --router 192.168.31.1
    ```sh
    python3 shellcrash-install.py ax5 --prepare-offline   # 或 k2p
    ```
-2. 把生成的 `shellcrash-router-panel-机型-offline-1.0.6` 整个文件夹带到连接路由器的电脑，进入目录运行：
+2. 把生成的 `shellcrash-router-panel-机型-offline-1.0.7` 整个文件夹带到连接路由器的电脑，进入目录运行：
    ```sh
    python3 start.py
    ```

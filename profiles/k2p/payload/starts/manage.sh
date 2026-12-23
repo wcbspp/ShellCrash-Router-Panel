@@ -335,7 +335,8 @@ case "$act" in
   echo "$id" > "$D/id"
   phase working '正在备份应用'
   backupmode=local;[ "$act" != backupremote ] || backupmode=remote
-  if "$C/starts/backup-app.sh" "$backupmode" >> "$D/worker.log" 2>&1;then
+  : > "$D/worker.log"
+  if "$C/starts/backup-app.sh" "$backupmode" > "$D/worker.log" 2>&1;then
    [ "$backupmode" != remote ] || save_safe || { fail persistent_save_failed;exit 1; }
    # Padavan's authenticated HTTP server only serves known suffixes.
    # Binary .js responses are parsed by Padavan EJ and lose NUL bytes.
@@ -343,7 +344,10 @@ case "$act" in
    rm -f /opt/share/www/custom/sc-backup.js
    ln -sf "$D/backup-download.txt" /opt/share/www/custom/sc-backup.asp
    phase done '应用备份完成'
-  else fail '应用备份失败，请查看日志';fi;;
+  else
+   reason=$(awk 'NF{line=$0}END{print line}' "$D/worker.log" 2>/dev/null | head -c 160)
+   if [ -n "$reason" ]; then fail "应用备份失败：$reason"; else fail '应用备份失败，请查看日志'; fi
+  fi;;
  toolcheck|toolupdate)
   valid_id "$id" || exit 1
   lock || exit 1
@@ -406,13 +410,13 @@ case "$act" in
   done
   event 'Logs cleared'; phase done logs_cleared;;
  logs)
-  printf '=== Management ===\n'; tail -40 "$D/events.log" 2>/dev/null
-  printf '\n=== Resource pressure ===\n'; tail -20 "$D/pressure.log" 2>/dev/null
+  printf '=== Last operation ===\n'; tail -40 "$D/worker.log" 2>/dev/null
+  printf '\n=== Management ===\n'; tail -40 "$D/events.log" 2>/dev/null
   printf '\n=== Proxy ===\n'; tail -65 /tmp/ShellCrash/core.log 2>/dev/null
   printf '\n=== ShellCrash ===\n'; tail -20 /tmp/ShellCrash/ShellCrash.log 2>/dev/null
   printf '\n=== Subscription download ===\n'; tail -5 "$D/fetch-error" 2>/dev/null
   printf '\n=== ShellCrash subscription ===\n'; tail -30 "$D/subscription-tool.log" 2>/dev/null
-  printf '\n=== Last operation ===\n'; tail -20 "$D/worker.log" 2>/dev/null;;
+  printf '\n=== Resource pressure ===\n'; tail -20 "$D/pressure.log" 2>/dev/null;;
  new)
   valid_id "$id" || exit 1
   owner_live && exit 1

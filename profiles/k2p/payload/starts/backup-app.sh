@@ -22,7 +22,7 @@ umask 077
 mkdir -p "$D"
 stage="/etc/storage/.sc-backup-stage.$$"
 file="$D/application-backup.tar.gz"
-trap 'rm -rf "$stage";rm -f "$file.new" "$D/backup-download.txt.new" "$D/runtime-assets-backup.tar.gz" "$D/runtime-assets-backup.tar.gz.new" "$D/runtime-backup.info" "$D/runtime-tar.error";[ "$lockheld" != 1 ] || storage_lock_release' EXIT
+trap 'rm -rf "$stage";rm -f "$file.new" "$D/backup-download.txt.new" "$D/runtime-assets-backup.tar.gz" "$D/runtime-assets-backup.tar.gz.new" "$D/runtime-backup.info" "$D/runtime-tar.error";[ "$mode" != remote ]||rm -f "$file";[ "$lockheld" != 1 ] || storage_lock_release' EXIT
 rm -rf "$stage";mkdir -p "$stage"
 # Only project files, never firmware, Entware, ZeroTier identity, SSH keys or runtime logs.
 for folder in configs ui padavan starts libs tools menus task jsons yamls ruleset;do
