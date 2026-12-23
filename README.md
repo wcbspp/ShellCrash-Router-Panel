@@ -2,9 +2,9 @@
 
 在路由器原来的管理页里，用网页管理 ShellCrash：选节点、更新订阅、设置分流和 DNS，查看内存与日志，需要时再打开高级面板。也可以按 IP、MAC 和设备名称选择哪些设备允许使用代理。
 
-**1.0.5 正式版**，支持 Redmi AX5 和 K2P / Padavan。选好对应机型的安装包，按向导安装；已经在用面板的设备走[更新入口](docs/DEPLOYMENT.md#已有面板怎么更新)。
+**1.0.6 正式版**，支持 Redmi AX5 和 K2P / Padavan。安装与升级共用同一个向导脚本，无需手动传文件。
 
-[下载1.0.5](https://github.com/wcbspp/ShellCrash-Router-Panel/releases/tag/v1.0.5) · [安装说明](docs/DEPLOYMENT.md) · [备份与恢复](docs/BACKUP.md) · [页面使用说明](docs/USAGE.md)
+[下载 1.0.6](https://github.com/wcbspp/ShellCrash-Router-Panel/releases/tag/v1.0.6) · [安装与更新说明](docs/DEPLOYMENT.md) · [备份与恢复](docs/BACKUP.md) · [页面使用说明](docs/USAGE.md) · [AI Skill](skills/shellcrash-router-panel/SKILL.md)
 
 ## 先确认设备
 
@@ -37,48 +37,48 @@
 
 安装器会核对固件接口、命令、空间和已有部署，缺条件会给出提示。[完整依赖与固件来源](docs/FIRMWARE.md)中列出了两机各自要求。
 
-## 在线一键安装
+## 快速安装与升级
 
-**在电脑终端运行，不是在路由器 SSH 里运行：**
+**在电脑终端运行**（不要在路由器 SSH 里运行），安装与升级共用同一个脚本：
 
 ```sh
-curl -fL https://raw.githubusercontent.com/wcbspp/ShellCrash-Router-Panel/v1.0.5/bootstrap.py -o shellcrash-install.py
+curl -fL https://raw.githubusercontent.com/wcbspp/ShellCrash-Router-Panel/main/bootstrap.py -o shellcrash-install.py
 python3 shellcrash-install.py
 ```
 
-按提示选 AX5 或 K2P，再选安装、更新或只检查。助手核对下载包 SHA256 后才进入设备安装流程。密码由 SSH 自己询问，不必写进命令。
+按提示选机型（AX5 / K2P）和操作（**1 安装 / 2 更新已有面板 / 3 只检查**）即可。脚本会自动校验安装包 SHA256，并在修改前备份原配置到电脑 `~/ShellCrash-backups/`。
 
-已知地址时也可直接指定；地址改过就填实际地址：
-
-```sh
-python3 shellcrash-install.py ax5 --router 192.168.31.1
-python3 shellcrash-install.py k2p --router 192.168.123.1
-```
-
-自定义用户名和端口加 `--user`、`--port`，只检查加 `--check-only`。GitHub 下载不通时，从 [Releases](https://github.com/wcbspp/ShellCrash-Router-Panel/releases/tag/v1.0.5) 下载对应机型 `.tar.gz`，解压后运行 `python3 start.py`。macOS 也可双击 `Install.command`。
-
-## AI Skill 部署
-
-仓库已提供 [skills/shellcrash-router-panel/SKILL.md](skills/shellcrash-router-panel/SKILL.md)，可直接复制到本地 AI Agent（如 Claude Code、Codex、Antigravity、Hermes）的 skills 目录中。导入后直接说明目标机型（`AX5` 或 `K2P`）与路由器地址，Agent 会按向导执行预检、安装/升级、验证双层直连兜底与 WebDAV 备份。
-
-## 离线一键安装
-
-先在**有网络的电脑**上准备，二选一：
+**常用直达命令**（把地址换成你的路由器实际 IP）：
 
 ```sh
-python3 shellcrash-install.py ax5 --prepare-offline
-python3 shellcrash-install.py k2p --prepare-offline
+# 已有面板一键升级（保留订阅、分流、DNS 与 WebDAV 配置）
+python3 shellcrash-install.py ax5 --update --router 192.168.31.1
+python3 shellcrash-install.py k2p --update --router 192.168.123.1
+
+# 仅预检环境，不修改设备
+python3 shellcrash-install.py ax5 --check-only --router 192.168.31.1
 ```
 
-助手下载并分别校验面板和固定版本内核，生成 `shellcrash-router-panel-机型-offline-1.0.5` 文件夹。在已解压的安装包里，也可运行 `python3 start.py --prepare-offline`。
+> 自定义 SSH 用户名/端口可加 `--user`、`--port`。GitHub 直连不通时，从 [Releases](https://github.com/wcbspp/ShellCrash-Router-Panel/releases/tag/v1.0.6) 手动下载对应机型 `.tar.gz`，解压后运行 `python3 start.py`（macOS 可双击 `Install.command`）。
 
-把**整个文件夹**带到连接路由器的电脑，进入文件夹运行：
+### 用 AI 助手部署 / 升级（AI Skill）
 
-```sh
-python3 start.py
-```
+仓库内置中文指南 [skills/shellcrash-router-panel/SKILL.md](skills/shellcrash-router-panel/SKILL.md)。把该文件放入 Claude Code、Codex、Antigravity 或 Hermes 的 skills 目录（或直接把链接发给 AI），说一句「帮我把 AX5 / K2P 升级到最新版并检查分流与 WebDAV 备份」，AI 会按安全规范自动完成预检、升级与验证。
 
-内核会自动从本地文件读取。K2P 离线首次安装还要带上本地节点文件，按提示填写路径，不要填订阅网址。离线安装不会为了获取内核和节点访问公网；高级面板和订阅额外资源另算。K2P 内核运行在 RAM，重启后的离线恢复需要另行准备，见[离线注意事项](docs/DEPLOYMENT.md#离线时要注意什么)。
+<details>
+<summary>离线安装（路由器所在环境无法访问 GitHub 时）</summary>
+
+1. 先在**有网电脑**下载面板与固定版本内核：
+   ```sh
+   python3 shellcrash-install.py ax5 --prepare-offline   # 或 k2p
+   ```
+2. 把生成的 `shellcrash-router-panel-机型-offline-1.0.6` 整个文件夹带到连接路由器的电脑，进入目录运行：
+   ```sh
+   python3 start.py
+   ```
+   *(K2P 离线首次安装需另备本地 sing-box JSON 或 AnyTLS 节点文件，详见[离线注意事项](docs/DEPLOYMENT.md#离线时要注意什么)。)*
+
+</details>
 
 ## 实机页面
 
