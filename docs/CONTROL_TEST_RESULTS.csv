@@ -517,6 +517,8 @@ K2P-CTRL-summary-rules-9,K2P,桌面,实机页面通过,实际点击展开/收起
 K2P-CTRL-summary-rules-9,K2P,手机窄屏,实机页面通过,实际点击展开/收起并恢复原状态，内容存在且无横向溢出；嵌套说明先展开父层再复原；管理写请求0，配置/PID/boot/cron前后一致；窄屏为390px浏览器布局,LIVE_TEST_2026-10-16_READONLY_CONTROLS.md；私有control-readonly-20261016.private结果与前后指纹,2026-10-16,UI SHA256 acb33db22decf1ef；恢复按钮开放；未发布
 K2P-CTRL-rules-update,K2P,桌面,部分通过,桌面更新国内表并确认加载；手机同值更新不重启。AX5 原生 provider 无感刷新；K2P 复用内核重启。网络失败及所有边界仍未齐。,私有 k2p-domestic-rules-update.private.json；见 LIVE_TEST_2026-10-14_DOMESTIC_FALLBACK.md,2026-10-14,本地候选；未发布
 K2P-CTRL-rules-update,K2P,手机窄屏,部分通过,桌面更新国内表并确认加载；手机同值更新不重启。AX5 原生 provider 无感刷新；K2P 复用内核重启。网络失败及所有边界仍未齐。,私有 k2p-domestic-rules-update.private.json；见 LIVE_TEST_2026-10-14_DOMESTIC_FALLBACK.md,2026-10-14,本地候选；未发布
+K2P-CTRL-domain-update,K2P,桌面,未执行,,,,
+K2P-CTRL-domain-update,K2P,手机窄屏,未执行,,,,
 K2P-CTRL-dns-mode,K2P,桌面,部分通过,两种布局正常规则/策略组/连接查询、DNS草稿撤销、高级子面板真实策略组可见及返回已实测；本控件完整边界待补。,私有 k2p-streamed-acceptance-content；LIVE_TEST_2026-10-14_ACCEPTANCE_CONTINUATION.md,2026-10-14,本地验收补丁；未发布
 K2P-CTRL-dns-mode,K2P,手机窄屏,部分通过,两种布局正常规则/策略组/连接查询、DNS草稿撤销、高级子面板真实策略组可见及返回已实测；本控件完整边界待补。,私有 k2p-streamed-acceptance-content；LIVE_TEST_2026-10-14_ACCEPTANCE_CONTINUATION.md,2026-10-14,本地验收补丁；未发布
 K2P-OPT-dns-mode-0,K2P,桌面,部分通过,本轮实际页面交互已执行；该用例全部边界与恢复场景未齐，不算全量通过,私有实机记录 k2p-full-forms；公开范围见 LIVE_TEST_2026-10-14_TRAFFIC_AND_K2P.md,2026-10-14,本地 rc.2 候选，未发布

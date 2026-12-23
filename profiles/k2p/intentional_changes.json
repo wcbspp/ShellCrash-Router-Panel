@@ -124,8 +124,8 @@
     "reason": " Acceptance continuation: After filter validation, unchanged enabled local DNS mode/filter returns done without core preparation, restart or Storage write; disabled local override must still apply."
   },
   "docs/CONTROL_TEST_CASES.csv": {
-    "sha256": "aa0f2a69edbb78e0e6bb6b49aac012e3950e4edcfb60eb6bb24a89fa04717918",
-    "reason": " Reviewed canonical LF CSV serialization for clone-stable menu/button case coverage; no scenario expectations removed.; On-demand node diagnostic controls and explicit pending test matrix added."
+    "sha256": "80ccd72898e99f03c96c2b292f5adbd120bf16eef5ce386446ac5dc0a5553c7d",
+    "reason": "Register K2P-CTRL-domain-update control coverage entry for K2P CN domain update button."
   },
   "payload/starts/singbox_modify.sh": {
     "sha256": "e674b3548417edfacac691474df408ee46fbd3887deb6ecf7d5ddcc420e22d23",
@@ -172,8 +172,8 @@
     "reason": "Use the sourced bounded core download helper for configured mirror bodies before installed SHA verification; retain local/remote/public priority and installed metadata."
   },
   "docs/CONTROL_TEST_RESULTS.csv": {
-    "sha256": "14fa1906afb775f545a534f38869697f6c2d597717bff1c678d677949a64bd3b",
-    "reason": "; On-demand node diagnostic controls and explicit pending test matrix added."
+    "sha256": "230ed08fef25952428f856fcf591e854645c3a9fe48af9752330f188677dc945",
+    "reason": "Register K2P-CTRL-domain-update control coverage entry for K2P CN domain update button."
   },
   "payload/libs/start_wait.sh": {
     "reason": "Live first-install recovery exposed a deployed LAN readiness call without deadlines blocked by firmware loopback INPUT drop; bound authenticated probe/retries and remove only the temporary rule we inserted",
