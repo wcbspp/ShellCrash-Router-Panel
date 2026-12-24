@@ -54,3 +54,58 @@ class CNFallback(unittest.TestCase):
   self.config['outbounds'][-1]['tag']=value
   self.assertEqual(self.run_prepare().returncode,0)
   self.assertEqual(self.result()['outbounds'],self.config['outbounds'])
+
+ def test_native_duplicate_cn_rulesets_fold_when_direct_only(self):
+  self.config['route']['rule_set']=[
+   {'type':'local','tag':'geosite-cn','path':'/tmp/ShellCrash/ruleset/native-aaa.srs'},
+   {'type':'local','tag':'geoip-cn','path':'/tmp/ShellCrash/ruleset/native-bbb.srs'},
+   {'type':'local','tag':'streaming','path':'/tmp/ShellCrash/ruleset/native-ccc.srs'},
+  ]
+  self.config['route']['rules']=[
+   {'rule_set':['geosite-cn','geoip-cn'],'outbound':'direct'},
+   {'rule_set':['streaming'],'outbound':'proxy-main'},
+  ]
+  self.assertEqual(self.run_prepare().returncode,0)
+  o=self.result()
+  tags=[rs['tag'] for rs in o['route']['rule_set']]
+  self.assertEqual(tags,['streaming','cn','panel-cn-ip'])
+  self.assertEqual(o['route']['rules'][0],{'rule_set':['cn','panel-cn-ip'],'outbound':'direct'})
+  self.assertEqual(o['route']['rules'][1],{'rule_set':['streaming'],'outbound':'proxy-main'})
+
+ def test_native_cn_ruleset_preserved_when_used_by_nondirect_rule(self):
+  self.config['route']['rule_set']=[
+   {'type':'local','tag':'geosite-cn','path':'/tmp/ShellCrash/ruleset/native-aaa.srs'},
+  ]
+  self.config['route']['rules']=[
+   {'rule_set':['geosite-cn'],'outbound':'proxy-main'},
+  ]
+  self.assertEqual(self.run_prepare().returncode,0)
+  o=self.result()
+  tags=[rs['tag'] for rs in o['route']['rule_set']]
+  self.assertIn('geosite-cn',tags)
+  self.assertEqual(o['route']['rules'][0],{'rule_set':['geosite-cn'],'outbound':'proxy-main'})
+
+ def test_binary_srs_compilation_caches_and_falls_back_on_error(self):
+  compiler=self.p/'fake-core'
+  compiler.write_text('#!/bin/sh\n[ "$1" = rule-set ] && [ "$2" = compile ] && [ "$3" = --output ] && printf "SRSBIN" > "$4"\n')
+  compiler.chmod(0o755)
+  self.env['SC_RULE_COMPILER']=str(compiler)
+  self.assertEqual(self.run_prepare().returncode,0)
+  o=self.result()
+  panel_rs=[rs for rs in o['route']['rule_set'] if rs['tag']=='panel-cn-ip'][0]
+  self.assertEqual(panel_rs['format'],'binary')
+  self.assertTrue(panel_rs['path'].endswith('cn-ip.srs'))
+  self.assertTrue((self.c/'configs/cn-ip.srs').is_file())
+  # Cached binary works even if compiler is removed
+  compiler.unlink()
+  self.assertEqual(self.run_prepare().returncode,0)
+  o2=self.result()
+  panel_rs2=[rs for rs in o2['route']['rule_set'] if rs['tag']=='panel-cn-ip'][0]
+  self.assertEqual(panel_rs2['format'],'binary')
+  # Invalidated cache without compiler cleanly falls back to source json
+  (self.c/'configs/cn-ip.srs').unlink()
+  self.assertEqual(self.run_prepare().returncode,0)
+  o3=self.result()
+  panel_rs3=[rs for rs in o3['route']['rule_set'] if rs['tag']=='panel-cn-ip'][0]
+  self.assertEqual(panel_rs3['format'],'source')
+  self.assertTrue(panel_rs3['path'].endswith('cn-ip.json'))

@@ -180,8 +180,8 @@
     "sha256": "b741245417d9765ac4f35b6d4625c2b3c65b10510f0abb04d45d0bb2b2570168"
   },
   "payload/starts/cn_fallback.awk": {
-    "reason": "Native K2P 119-node scan took about 26s per pass: skip whole quoted tokens with the regex engine, preserving chunk-boundary/escape fallback and conservative route eligibility. Test Unicode, escaped quotes, braces and long strings. Ensure cn rule_set and {rule_set:[cn],outbound:direct} are inserted before panel-cn-ip and terminal rules for parity with AX5.",
-    "sha256": "ec9c092d5bf00964b12adad88292fb0662618146ef54fc6a292bc944e1197083"
+    "sha256": "ff1de99ca03200a9915fd6b028fe78f4cd3880a8e394acb11e85c204d3325237",
+    "reason": "Fold duplicate local geosite-cn/geoip-cn direct rulesets into cn/panel-cn-ip and support binary srs format."
   },
   "payload/starts/cn_bypass_check.awk": {
     "reason": "Preserve conservative eligibility and priority warning with one cold-status parse instead of two; native client deadline is 10s. Quoted-token/chunk-boundary parsing and invalid-config refusal remain unchanged.",
@@ -192,8 +192,8 @@
     "sha256": "ae514ccd36bfdc03ee78412372492a471db11de992bed206f2ba768cbaede6df"
   },
   "tests/test_cn_fallback.py": {
-    "reason": "Native K2P 119-node scan took about 26s per pass: skip whole quoted tokens with the regex engine, preserving chunk-boundary/escape fallback and conservative route eligibility. Test Unicode, escaped quotes, braces and long strings.",
-    "sha256": "2373cd1f8e653ac340c0ad510e6205e2a20cf9a053a03b007c2a1099dc016404"
+    "sha256": "aabceea46a520514d0278a1e4907544579d82bf409a6a01456e373c7b060b45d",
+    "reason": "Add tests for duplicate CN ruleset folding, non-direct preservation, and binary cn-ip.srs caching/fallback."
   },
   "payload/starts/save_storage.sh": {
     "reason": "Enforce Storage reserve and verify real partition readback, including cached-hash path.",
@@ -246,5 +246,9 @@
   "payload/starts/backup-set.sh": {
     "sha256": "8b806e83112d1b976502f9dd012252ea58b7256cf415bea5820a94bf4178eef2",
     "reason": "Fall back to WebDAV HEAD Content-Length for AX5 core_size when the verified core archive already exists remotely and is absent from /data/ShellCrash/cache."
+  },
+  "payload/starts/cn_fallback.sh": {
+    "sha256": "0e45c5c3bd2cbbdca52cb1267b7dd8dda0be370a9b46627d968aae3407cdeb11",
+    "reason": "Compile panel-cn-ip to cached binary cn-ip.srs with automatic fallback to source JSON."
   }
 }

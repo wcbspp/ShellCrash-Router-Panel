@@ -1,4 +1,4 @@
-function library(){return "{\"type\":\"local\",\"tag\":\"panel-cn-ip\",\"format\":\"source\",\"path\":\"" asset "\"}"}
+function library(    f){f=(fmt!=""?fmt:"source");return "{\"type\":\"local\",\"tag\":\"panel-cn-ip\",\"format\":\"" f "\",\"path\":\"" asset "\"}"}
 function cnlib(){return "{\"type\":\"local\",\"tag\":\"cn\",\"format\":\"binary\",\"path\":\"/tmp/ShellCrash/ruleset/cn.srs\"}"}
 # Canonical single-line JSON fields, no evaluation of subscription strings.
 # Arrays are scanned in bounded chunks to avoid quadratic BusyBox UTF-8 substr.
@@ -44,10 +44,22 @@ function terminal(o,    x){
  for(i=1;i<=n;i++)if(arr[i]~/"type":"direct"/&&arr[i]~/"tag":"direct"/)direct=1
 }
 /^"route":/{
- found++;line=$0;rs=field(substr(line,index(line,"{")),"rule_set");offset=index(line,"{")-1
+ found++;line=$0
+ start0=field(substr(line,index(line,"{")),"rules")+index(line,"{")-1
+ if(start0<index(line,"{"))exit 1
+ rn0=scan(line,start0);if(rn0<0)exit 1
+ gs_nondirect=0;gi_nondirect=0
+ for(i=1;i<=rn0;i++){
+  if(arr[i]~/"geosite-cn"/ && arr[i]!~/"outbound":"direct"/)gs_nondirect=1
+  if(arr[i]~/"geoip-cn"/ && arr[i]!~/"outbound":"direct"/)gi_nondirect=1
+ }
+ fold_gs=0;fold_gi=0
+ rs=field(substr(line,index(line,"{")),"rule_set");offset=index(line,"{")-1
  if(rs){rs+=offset;n=scan(line,rs);if(n<0)exit 1;finish=arrayend;body="";has_cn=0
   for(i=1;i<=n;i++){
    if(arr[i]~/"tag":"panel-cn-ip"/){if(arr[i]!=library())exit 1;continue}
+   if(!gs_nondirect && arr[i]~/"tag":"geosite-cn"/ && arr[i]~/"type":"local"/ && arr[i]~/"path":"\/tmp\/ShellCrash\/ruleset\/native-/){fold_gs=1;continue}
+   if(!gi_nondirect && arr[i]~/"tag":"geoip-cn"/ && arr[i]~/"type":"local"/ && arr[i]~/"path":"\/tmp\/ShellCrash\/ruleset\/native-/){fold_gi=1;continue}
    if(arr[i]~/"tag":"cn"/){has_cn=1}
    body=body sprintf("%s%s",body!=""?",":"",arr[i])
   }
@@ -61,9 +73,12 @@ function terminal(o,    x){
  fallback="{\"rule_set\":[\"panel-cn-ip\"],\"outbound\":\"direct\"}"
  both=cn_fb "," fallback
  for(i=1;i<=n;i++){
-  if(arr[i]==cn_fb||arr[i]==fallback)continue
-  if(!inserted&&terminal(arr[i])){body=body sprintf("%s%s",body!=""?",":"",both);inserted=1}
-  body=body sprintf("%s%s",body!=""?",":"",arr[i])
+  r=arr[i]
+  if(fold_gs)gsub(/"geosite-cn"/,"\"cn\"",r)
+  if(fold_gi)gsub(/"geoip-cn"/,"\"panel-cn-ip\"",r)
+  if(r==cn_fb||r==fallback)continue
+  if(!inserted&&terminal(r)){body=body sprintf("%s%s",body!=""?",":"",both);inserted=1}
+  body=body sprintf("%s%s",body!=""?",":"",r)
  }
  if(!inserted)body=body sprintf("%s%s",body!=""?",":"",both)
  print substr(line,1,start) body substr(line,finish);next
