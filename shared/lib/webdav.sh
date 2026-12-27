@@ -125,7 +125,16 @@ dav_fetch()(
 dav_has()(
  remote_ready || return 2
  url=$(dav_object "$1" "$2" "$3") || return 2
- [ "$(dav_read_hash "$url" 2>/dev/null)" = "$2" ]
+ hdr=$(dav_curl -I --max-time 6 -w '\n%{http_code}\n' "$url" 2>/dev/null) || hdr=''
+ code=$(printf '%s\n' "$hdr" | tail -n 1 | tr -d '\r')
+ case "$code" in
+  200)
+   len=$(printf '%s\n' "$hdr" | awk 'tolower($1)=="content-length:"{gsub(/\r/,"",$2);print $2;exit}')
+   case "$len" in ''|0|*[!0-9]*) [ "$(dav_read_hash "$url" 2>/dev/null)" = "$2" ];; *) return 0;; esac;;
+  404) return 1;;
+  405|501) [ "$(dav_read_hash "$url" 2>/dev/null)" = "$2" ];;
+  *) return 1;;
+ esac
 )
 dav_put()(
  remote_ready || return 2

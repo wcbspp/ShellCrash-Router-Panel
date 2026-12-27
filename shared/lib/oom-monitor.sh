@@ -41,6 +41,24 @@ else
 fi
 [ -f "$C/configs/oom-remote-enabled" ] || exit 0
 if [ -s "$record" ];then
- CRASHDIR="$C" SC_OOM_RUNTIME="$D" sh "$helper" "$record" >/dev/null 2>&1 || { echo incident_upload_pending > "$D/oom-remote-status";exit 1; }
+ rc=0;CRASHDIR="$C" SC_OOM_RUNTIME="$D" sh "$helper" "$record" >/dev/null 2>&1 || rc=$?
+ if [ "$rc" = 3 ];then echo low_memory > "$D/oom-remote-status";exit 1;elif [ "$rc" != 0 ];then echo incident_upload_pending > "$D/oom-remote-status";exit 1;fi
 fi
-if CRASHDIR="$C" SC_OOM_RUNTIME="$D" sh "$helper" "$D/oom-monitor-current" >/dev/null 2>&1;then echo saved > "$D/oom-remote-status";else echo upload_pending > "$D/oom-remote-status";fi
+if [ "$C" = /data/ShellCrash ];then
+ warning=$(lua -e 'local m=dofile("/data/ShellCrash/ax5/common.lua");print(m.limits().warning_mb)' 2>/dev/null)
+ case "$warning" in ''|*[!0-9]*) warning=20;; esac
+else
+ . "$C/starts/resource_health.sh" 2>/dev/null && resource_limits
+ warning=${rh_warning_mb:-16}
+ case "$warning" in ''|*[!0-9]*) warning=16;; esac
+fi
+if [ "$available" -lt "$((warning*1024))" ];then
+ rc=0;CRASHDIR="$C" SC_OOM_RUNTIME="$D" sh "$helper" "$D/oom-monitor-current" latest-snapshot.txt >/dev/null 2>&1 || rc=$?
+ if [ "$rc" = 0 ];then echo saved > "$D/oom-remote-status"
+ elif [ "$rc" = 3 ];then echo low_memory > "$D/oom-remote-status"
+ else echo upload_pending > "$D/oom-remote-status";fi
+elif [ -s "$record" ];then
+ echo saved > "$D/oom-remote-status"
+else
+ echo standby > "$D/oom-remote-status"
+fi

@@ -36,12 +36,12 @@
     "sha256": "54db7f52e862b6b4ed2ee40e9a8cf41ddbd002afd05e7a7091531a8e50704e80"
   },
   "payload/starts/webdav.sh": {
-    "sha256": "fa133e558a7046835c5a9cdd107fc22d82c4cef71666cc6f7f29aa74ddd853ff",
-    "reason": "Verify staged index before MOVE and preserve previous pointer until confirmed publication; live DAV gate retained. Pass --capath /etc/ssl/certs in dav_curl when hashed *.0 CA entries exist (K2P Padavan) so HTTPS WebDAV verifies against system roots without affecting AX5 or macOS."
+    "sha256": "95bcae6d25778fc49ac5cc87728f4b58741b838549bb2580e2ba93076b48a14f",
+    "reason": "Verify staged index before MOVE and preserve previous pointer until confirmed publication; live DAV gate retained. Pass --capath /etc/ssl/certs in dav_curl when hashed *.0 CA entries exist (K2P Padavan). Use lightweight HEAD existence+nonempty check in dav_has for immutable content-addressed objects with automatic GET+sha256 fallback on 405/501/zero-length so WAN backups avoid redundant 12MB kernel redownloads."
   },
   "tests/test_webdav.py": {
-    "sha256": "c37e95d80414898c1faa31ca023e454412fbec62045091d1149b64b1ed214ee1",
-    "reason": "Shared authenticated DAV tests cover guarded complete manifests, strict baseline metadata validation, server COPY isolation, staged/final pointer uncertainty preserving previous components, and hashed *.0 --capath selection in dav_curl."
+    "sha256": "972744b8101fa718503541c5e389dd6304b1d860a619c141aeeeb6b7cbf5ea59",
+    "reason": "Shared authenticated DAV tests cover guarded complete manifests, strict baseline metadata validation, server COPY isolation, staged/final pointer uncertainty preserving previous components, hashed *.0 --capath selection in dav_curl, and dav_has HEAD fast-path plus 405/zero-length fallback."
   },
   "payload/starts/panel_boot.sh": {
     "reason": "Unify rule recovery: verified local and WebDAV cache, direct original/CDN, same-source latest native compatibility validation, guarded persistence/rollback and bounded startup readiness; retain routing and ZeroTier settings. Fixtures exercise the shared download policy.",
@@ -212,8 +212,8 @@
     "reason": " MAC proxy-access switch: authenticated bounded upload and persisted policy, owned IPv4/IPv6 firewall gates for transparent and explicit proxy paths, startup/mode reapply without core restart; UI state and confirmation. Local firewall transactions plus real IPv4 LAN HTTP/SOCKS/DNS, UI and enabled-policy boot verified separately; physical IPv6 traffic not available on the AX LAN."
   },
   "payload/padavan/health.js": {
-    "sha256": "db7ba01d8bc7dcca35feac8111fef9b788631e7a4e5c43df61ca2c6545f85bac",
-    "reason": "; OOM evidence capture and on-demand monitor page export.; Persist bounded AX5 OOM records and keep K2P validation pending.; Reviewed OOM monitor integration: single local incident, bounded process/source snapshots, opt-in verified WebDAV using configured memory protection and authenticated persisted UI setting. Device validation recorded separately."
+    "sha256": "b2fe0f8bb1592cd0b5a34922df0403dc5f2a59d3aaaacd9833d6c09e2c931b03",
+    "reason": "; OOM evidence capture and on-demand monitor page export.; Persist bounded AX5 OOM records and keep K2P validation pending.; Reviewed OOM monitor integration: single local incident, bounded process/source snapshots, opt-in verified WebDAV using configured memory protection and authenticated persisted UI setting. Update remote OOM copy and standby state label for event-driven OOM upload plus low-memory single-file snapshot."
   },
   "payload/starts/incident_record.sh": {
     "sha256": "dd386b2ec8f1e902607e45022195b7b5b3d77ee880ae25c6ebdbe651bc3b3d04",

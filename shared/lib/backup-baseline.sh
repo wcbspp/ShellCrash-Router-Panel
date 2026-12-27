@@ -32,7 +32,7 @@ baseline_create(){
   404)rm -f "$old_pointer";;
   *)echo '读取原基础版本失败，未开始替换' >&2;return 1;;
  esac
- nonce=$(head -c 4 /dev/urandom | od -An -tx1 | tr -d ' \n')
+ nonce=$(if type od >/dev/null 2>&1;then head -c 4 /dev/urandom | od -An -tx1;elif type hexdump >/dev/null 2>&1;then hexdump -vn4 -e '4/1 "%02x"' /dev/urandom;else printf '%s%s' "$(date +%s)" "$$" | remote_hash | cut -c1-8;fi | tr -d ' \n')
  stamp=$(date +%s);point="recovery-$stamp-$nonce"
  dir="$(dav_base)/baselines/$point"
  dav_mkdir "$(dav_base)/baselines" && dav_mkdir "$dir" || return 1

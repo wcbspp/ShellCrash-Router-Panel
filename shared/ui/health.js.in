@@ -93,7 +93,7 @@ let oomEvidence='';
 el('oom-remote-toggle').onclick=async()=>{
  if(manageBusy||nativeState?.active)return;
  const enable=!nativeState?.oom_remote_enabled;
- if(enable&&!confirm('开启后将使用已保存的 WebDAV，每分钟保存内存、进程和局域网连接来源摘要，以及 OOM 记录。远程文件含设备信息，请妥善保管。'))return;
+ if(enable&&!confirm('开启后将使用已保存的 WebDAV，在发生 OOM 时归档完整取证记录，并在内存跌破提醒阈值时更新单份最新现场快照（内存正常时不上传）。远程文件含设备信息，请妥善保管。'))return;
  manageBusy=true;const id=[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('');
  try{await control('sc-oomcfg.sh',[id,enable?'1':'0']);await waitJob(id,'done',120000,'oom-remote-state');await syncNative();paintMonitor()}catch(e){el('oom-remote-state').textContent=e.message}finally{manageBusy=false}
 };
@@ -104,7 +104,7 @@ function paintMonitor(){
  if(!nativeState)return;const s=nativeState,mb=n=>(Number(n||0)/1024).toFixed(1)+' MB';
  el('monitor-available').textContent=mb(s.available_kb);el('monitor-rss').textContent=mb(s.rss_kb);
  el('monitor-pressure').textContent=({normal:'正常',warning:'余量偏低',protect:'保护中'}[s.pressure]||'—');el('monitor-connections').textContent=String(s.conntrack||0);
- el('oom-remote-toggle').textContent=s.oom_remote_enabled?'关闭远程监控':'开启远程监控';el('oom-remote-toggle').disabled=manageBusy||s.active;el('oom-remote-state').textContent=s.oom_remote_enabled?({saved:'远程记录已保存',upload_pending:'上传待重试',incident_upload_pending:'OOM 记录待上传',low_memory:'内存保护中，远程记录暂停'}[decode(s.oom_remote_status_b64||'').trim()]||'已开启，等待每分钟采样'):'未开启 · 使用备份页面的 WebDAV 连接';
+ el('oom-remote-toggle').textContent=s.oom_remote_enabled?'关闭远程监控':'开启远程监控';el('oom-remote-toggle').disabled=manageBusy||s.active;el('oom-remote-state').textContent=s.oom_remote_enabled?({saved:'远程记录已保存',standby:'已开启 · 内存正常（低内存或 OOM 时自动上传）',upload_pending:'上传待重试',incident_upload_pending:'OOM 记录待上传',low_memory:'内存保护中，远程记录暂停'}[decode(s.oom_remote_status_b64||'').trim()]||'已开启，等待采样'):'未开启 · 使用备份页面的 WebDAV 连接';
 @@if ax5@@
  el('oom-storage').textContent='本地最近一次：/data/ShellCrash/configs/oom-records.json · WebDAV：shellcrash-panel/AX5/oom/';
 @@else@@

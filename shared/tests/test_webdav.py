@@ -36,6 +36,15 @@ class DAV(BaseHTTPRequestHandler):
             else:
                 objects[self.path] = body_in
                 status = 201
+        elif self.command == 'HEAD':
+            head_status = getattr(self.server, 'head_status', None)
+            if head_status is not None:
+                status = head_status
+            else:
+                status = 200 if self.path in objects else 404
+            length = 0 if getattr(self.server, 'head_empty_len', False) else len(objects.get(self.path, b''))
+            self.send_response(status); self.send_header('Content-Length', str(length)); self.end_headers()
+            return
         elif self.command == 'GET':
             status = 200 if self.path in objects else 404
             body = objects.get(self.path, b'')
@@ -59,7 +68,7 @@ class DAV(BaseHTTPRequestHandler):
                 self.server.corrupt_get='baseline-latest.json'
         self.send_response(status); self.send_header('Content-Length', str(len(body))); self.end_headers()
         self.wfile.write(body)
-    do_PROPFIND = do_GET = do_PUT = do_MKCOL = do_DELETE = do_MOVE = do_COPY = do_OPTIONS = handle_request
+    do_PROPFIND = do_HEAD = do_GET = do_PUT = do_MKCOL = do_DELETE = do_MOVE = do_COPY = do_OPTIONS = handle_request
 
 class WebDAV(unittest.TestCase):
     def setUp(self):
@@ -443,6 +452,38 @@ class WebDAV(unittest.TestCase):
         self.assertEqual(args[args.index('--capath') + 1], str(ca_dir))
         # Missing directory (e.g. macOS): omit --capath
         self.assertNotIn('--capath', invoke(self.root / 'missing-ca-dir'))
+
+    def test_dav_has_uses_head_and_falls_back_on_unsupported_or_zero_length(self):
+        self.verify()
+        payload = b'immutable kernel archive payload'
+        digest = hashlib.sha256(payload).hexdigest()
+        path = '/dav/shellcrash-panel/K2P/objects/core-' + digest + '.tar.gz'
+        self.server.objects[path] = payload
+        # Present non-empty immutable object: HEAD succeeds without downloading body.
+        self.server.calls.clear()
+        r = self.run_shell('dav_has core ' + digest + ' tar.gz')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.server.calls, [('HEAD', path)])
+        # Missing object: HEAD 404 returns non-zero without GET.
+        missing = '1' * 64
+        self.server.calls.clear()
+        r = self.run_shell('dav_has core ' + missing + ' tar.gz')
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(self.server.calls, [('HEAD', '/dav/shellcrash-panel/K2P/objects/core-' + missing + '.tar.gz')])
+        # HEAD unsupported (405): falls back to GET + sha256 verification.
+        self.server.head_status = 405
+        self.server.calls.clear()
+        r = self.run_shell('dav_has core ' + digest + ' tar.gz')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.server.calls, [('HEAD', path), ('GET', path)])
+        self.server.head_status = None
+        # HEAD 200 with zero Content-Length: falls back to GET + sha256 verification.
+        self.server.head_empty_len = True
+        self.server.calls.clear()
+        r = self.run_shell('dav_has core ' + digest + ' tar.gz')
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.server.calls, [('HEAD', path), ('GET', path)])
+        self.server.head_empty_len = False
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
