@@ -17,12 +17,12 @@ protect_kb=$((rh_protect_mb*1024))
 [ "${available:-0}" -ge "$((protect_kb+512))" ] || { echo '可用内存不足以安全打包，现有服务保持运行';exit 1; }
 . "$C/starts/storage-lock.sh"
 storage_lock_acquire || { echo 'Storage 正在保存，请稍后重试';exit 1; }
-lockheld=1
+lockheld=1;core_tmp=0
 umask 077
 mkdir -p "$D"
 stage="/etc/storage/.sc-backup-stage.$$"
 file="$D/application-backup.tar.gz"
-trap 'rm -rf "$stage";rm -f "$file.new" "$D/backup-download.txt.new" "$D/runtime-assets-backup.tar.gz" "$D/runtime-assets-backup.tar.gz.new" "$D/runtime-backup.info" "$D/runtime-tar.error";[ "$mode" != remote ]||rm -f "$file";[ "$lockheld" != 1 ] || storage_lock_release' EXIT
+trap 'rm -rf "$stage";rm -f "$file.new" "$D/backup-download.txt.new" "$D/runtime-assets-backup.tar.gz" "$D/runtime-assets-backup.tar.gz.new" "$D/runtime-backup.info" "$D/runtime-tar.error";[ "$core_tmp" != 1 ]||[ -z "$(pidof CrashCore 2>/dev/null||:)" ]||rm -f /tmp/ShellCrash/CrashCore.tar.gz;[ "$mode" != remote ]||rm -f "$file";[ "$lockheld" != 1 ] || storage_lock_release' EXIT
 rm -rf "$stage";mkdir -p "$stage"
 # Only project files, never firmware, Entware, ZeroTier identity, SSH keys or runtime logs.
 for folder in configs ui padavan starts libs tools menus task jsons yamls ruleset;do
@@ -81,9 +81,11 @@ if [ "$mode" = local ];then
 fi
 if [ "$mode" = remote ];then
  if ! remote_has core "$hash" tar.gz;then
-  "$C/starts/download_core.sh"
   archive=/tmp/ShellCrash/CrashCore.tar.gz
+  [ -f "$archive" ] || core_tmp=1
+  "$C/starts/download_core.sh"
   remote_put core "$archive" tar.gz >/dev/null
+  [ "$core_tmp" != 1 ] || [ -z "$(pidof CrashCore 2>/dev/null || :)" ] || { rm -f "$archive";core_tmp=0; }
  fi
  remote_put info "$C/configs/core-installed.info" txt >/dev/null
  if [ "$(remote_transport)" = webdav ];then

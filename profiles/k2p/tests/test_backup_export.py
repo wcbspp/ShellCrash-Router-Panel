@@ -58,3 +58,24 @@ class BackupExport(unittest.TestCase):
   (self.c/'configs/memory.conf').write_text('protect_mb=1\n')
   result=self.run_backup();self.assertNotEqual(result.returncode,0);self.clean()
   self.assertIn('内存保护设置无效',result.stdout.decode())
+ def test_remote_core_upload_releases_ram_archive_before_backup_set(self):
+  core_arc=self.d/'CrashCore.tar.gz'
+  self.script.write_text(self.script.read_text().replace('/tmp/ShellCrash/CrashCore.tar.gz',str(core_arc)))
+  pidof=self.root/'bin/pidof';pidof.write_text('#!/bin/sh\necho 1234\n');pidof.chmod(0o700)
+  dl=self.c/'starts/download_core.sh';dl.write_text(f'#!/bin/sh\nprintf core > "{core_arc}"\n');dl.chmod(0o700)
+  (self.c/'starts/remote.sh').write_text('''
+remote_transfer_ready(){ return 0; }
+remote_has(){ return 1; }
+remote_put(){ [ "${TEST_FAIL_PUT:-0}" = 0 ]; }
+remote_transport(){ echo webdav; }
+''')
+  seen=self.d/'seen-during-publish'
+  (self.c/'starts/backup-set.sh').write_text(f'backup_set_publish(){{ [ ! -e "{core_arc}" ] && echo freed > "{seen}"; }}\n')
+  r=subprocess.run(['sh',str(self.script),'remote'],env=self.env,capture_output=True,timeout=30)
+  self.assertEqual(r.returncode,0,r.stderr)
+  self.assertEqual(seen.read_text().strip(),'freed')
+  self.assertFalse(core_arc.exists())
+  fail_env=dict(self.env,TEST_FAIL_PUT='1')
+  r2=subprocess.run(['sh',str(self.script),'remote'],env=fail_env,capture_output=True,timeout=30)
+  self.assertNotEqual(r2.returncode,0)
+  self.assertFalse(core_arc.exists())
