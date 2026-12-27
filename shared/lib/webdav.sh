@@ -2,7 +2,13 @@
 # Standard HTTP/WebDAV methods; no server-side receiver required.
 dav_model(){ case "${REMOTE_MODEL:-}" in AX5|K2P)echo "$REMOTE_MODEL";return;;esac;if [ "$C" = /data/ShellCrash ];then echo AX5;else echo K2P;fi; }
 dav_base(){ b=$(remote_get_setting base);case "$b" in http://*|https://*)printf '%s/shellcrash-panel/%s\n' "${b%/}" "$(dav_model)";;*)return 2;;esac; }
-dav_curl(){ curl -q -4 --config "$C/configs/webdav.auth" --noproxy '*' --globoff --connect-timeout 4 --max-time 60 --silent --show-error "$@"; }
+dav_curl(){
+ for _ca in "${SC_DAV_CAPATH:-/etc/ssl/certs}"/*.0;do
+  [ -e "$_ca" ] && set -- --capath "${SC_DAV_CAPATH:-/etc/ssl/certs}" "$@"
+  break
+ done
+ curl -q -4 --config "$C/configs/webdav.auth" --noproxy '*' --globoff --connect-timeout 4 --max-time 60 --silent --show-error "$@"
+}
 dav_live_ready(){
  remote_ready || return 2
  live_key=$(remote_fingerprint)

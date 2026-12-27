@@ -415,5 +415,34 @@ class WebDAV(unittest.TestCase):
         self.assertNotIn(('GET',old_path),self.server.calls)
         self.assertEqual((self.root/'configs/core-installed.info').read_bytes(),before)
 
+    def test_dav_curl_passes_capath_only_when_hashed_ca_dir_present(self):
+        fake_bin = self.root / 'fake-bin'
+        fake_bin.mkdir()
+        args_log = self.root / 'curl-args.txt'
+        fake_curl = fake_bin / 'curl'
+        fake_curl.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "' + str(args_log) + '"\n')
+        fake_curl.chmod(0o755)
+        ca_dir = self.root / 'ca-dir'
+        ca_dir.mkdir()
+        def invoke(capath):
+            if args_log.exists():
+                args_log.unlink()
+            env = dict(os.environ, C=str(self.root), D=str(self.root),
+                       PATH=str(fake_bin) + os.pathsep + os.environ.get('PATH', ''),
+                       SC_DAV_CAPATH=str(capath))
+            r = subprocess.run(['sh', '-c', '. "$C/starts/remote.sh"; dav_curl https://example.invalid/dav/'], env=env, capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return args_log.read_text().splitlines()
+        # AX5: bundle-only directory without hashed *.0 entries -> keep curl default bundle
+        (ca_dir / 'ca-certificates.crt').write_text('bundle\n')
+        self.assertNotIn('--capath', invoke(ca_dir))
+        # K2P/Padavan: hashed *.0 CA entries exist (even alongside legacy ca-certificates.crt)
+        (ca_dir / '4042bcee.0').write_text('cert\n')
+        args = invoke(ca_dir)
+        self.assertIn('--capath', args)
+        self.assertEqual(args[args.index('--capath') + 1], str(ca_dir))
+        # Missing directory (e.g. macOS): omit --capath
+        self.assertNotIn('--capath', invoke(self.root / 'missing-ca-dir'))
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

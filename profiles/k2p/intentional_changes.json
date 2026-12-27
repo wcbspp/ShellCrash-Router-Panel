@@ -36,12 +36,12 @@
     "sha256": "54db7f52e862b6b4ed2ee40e9a8cf41ddbd002afd05e7a7091531a8e50704e80"
   },
   "payload/starts/webdav.sh": {
-    "sha256": "fe6fdf782d89f9ee78285e9bbfd14037ba74e11825155d13e3b79c2fe093c3fa",
-    "reason": "Verify staged index before MOVE and preserve previous pointer until confirmed publication; live DAV gate retained."
+    "sha256": "fa133e558a7046835c5a9cdd107fc22d82c4cef71666cc6f7f29aa74ddd853ff",
+    "reason": "Verify staged index before MOVE and preserve previous pointer until confirmed publication; live DAV gate retained. Pass --capath /etc/ssl/certs in dav_curl when hashed *.0 CA entries exist (K2P Padavan) so HTTPS WebDAV verifies against system roots without affecting AX5 or macOS."
   },
   "tests/test_webdav.py": {
-    "sha256": "137cb9567f5deff2169742bde1076e547288d102107376b44d42b03bb921508e",
-    "reason": "Shared authenticated DAV tests cover guarded complete manifests, strict baseline metadata validation, server COPY isolation and staged/final pointer uncertainty preserving previous components."
+    "sha256": "c37e95d80414898c1faa31ca023e454412fbec62045091d1149b64b1ed214ee1",
+    "reason": "Shared authenticated DAV tests cover guarded complete manifests, strict baseline metadata validation, server COPY isolation, staged/final pointer uncertainty preserving previous components, and hashed *.0 --capath selection in dav_curl."
   },
   "payload/starts/panel_boot.sh": {
     "reason": "Unify rule recovery: verified local and WebDAV cache, direct original/CDN, same-source latest native compatibility validation, guarded persistence/rollback and bounded startup readiness; retain routing and ZeroTier settings. Fixtures exercise the shared download policy.",
